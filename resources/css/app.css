@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'Geist Mono', 'SF Mono', monospace;
+
+    /* PETJAM Custom Tokens (Refined) */
+    --color-pet-primary: #F58A3C;
+    --color-pet-secondary: #0AA5C0;
+    
+    --color-pet-text: #1D2B53;
+    --color-pet-muted: #5A6474;
+    
+    --color-pet-bg: #FAFAFA;
+    --color-pet-bg-alt: #F5F8FA;
+
+    --color-orange-brand: #e8822a; /* Keep for legacy */
+    --color-surface-strong: oklab(0 0 0 / 0.2);
+    
+    /* Dark Mode UI Tokens */
+    --color-bg-dark: #0a0a0a;
+    --color-card-dark: #1c1c1e;
+    --color-input-dark: #2a2a2a;
+    --color-text-muted: #8e8e93;
+    
+    /* Admin Dashboard Tokens */
+    --color-sidebar-blue: #3f899a;
+
+    --shadow-soft: 0px 4px 20px 0px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0px 4px 14px 0px rgba(245, 138, 60, 0.39);
+    
+    --radius-xs: 8px;
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-full: 33554400px; /* pill */
+
+    /* Typography Scale Overrides */
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-lg: 16px;
+    --text-xl: 28px;
+    --text-2xl: 36px;
+    
+    /* Spacing Scale Overrides */
+    --spacing-1: 6px;
+    --spacing-2: 8px;
+    --spacing-3: 10px;
+    --spacing-4: 12px;
+    --spacing-5: 14px;
+    --spacing-6: 20px;
+    --spacing-7: 24px;
+    --spacing-8: 32px;
+}
+
+
+/* Custom Slim Scrollbar */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent; 
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
+}
+
+/* For Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f46 transparent;
+}
+
+/* Custom Flatpickr Theme */
+.flatpickr-calendar {
+    font-family: var(--font-sans) !important;
+    border-radius: 16px !important;
+    border: 1px solid #f1f5f9 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01) !important;
+    padding: 8px !important;
+    width: max-content !important;
+}
+
+.flatpickr-months .flatpickr-month {
+    color: #334155 !important;
+    fill: #334155 !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-weight: 700 !important;
+    border-radius: 8px !important;
+    padding: 2px !important;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+    background: #f1f5f9 !important;
+}
+
+.flatpickr-day {
+    border-radius: 10px !important;
+    color: #475569 !important;
+    font-weight: 500 !important;
+}
+
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day.selected:focus, .flatpickr-day.startRange:focus, .flatpickr-day.endRange:focus, .flatpickr-day.selected:hover, .flatpickr-day.startRange:hover, .flatpickr-day.endRange:hover, .flatpickr-day.selected.prevMonthDay, .flatpickr-day.startRange.prevMonthDay, .flatpickr-day.endRange.prevMonthDay, .flatpickr-day.selected.nextMonthDay, .flatpickr-day.startRange.nextMonthDay, .flatpickr-day.endRange.nextMonthDay {
+    background: #41859c !important;
+    border-color: #41859c !important;
+    color: white !important;
+    font-weight: 700 !important;
+}
+
+.flatpickr-day.inRange {
+    background: #e2f1f5 !important;
+    border-color: #e2f1f5 !important;
+    box-shadow: -5px 0 0 #e2f1f5, 5px 0 0 #e2f1f5 !important;
+}
+
+.flatpickr-day:hover {
+    background: #f1f5f9 !important;
+    border-color: #f1f5f9 !important;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #41859c !important;
+}
