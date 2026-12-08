@@ -2,34 +2,38 @@
 
 Đồ án môn **Phát triển ứng dụng Web với PHP & Laravel** · Nhóm 12
 
-Ứng dụng web số hóa quy trình cứu hộ động vật: từ tiếp nhận tin báo, theo dõi hồ sơ y tế từng cá thể, quản lý mạng lưới mái ấm cho đến điều phối nhận nuôi. Hệ thống xây dựng theo mô hình MVC/OOP trên Laravel 12, có tích hợp thanh toán VNPay và nhận diện tình trạng thú cưng qua ảnh bằng Groq Vision.
+Ứng dụng web số hóa quy trình cứu hộ thú cưng: tiếp nhận tin báo, theo dõi hồ sơ và sổ sức khỏe từng cá thể, điều phối mái ấm tạm và tình nguyện viên, xét duyệt nhận nuôi, nhận quyên góp theo chiến dịch. Xây dựng theo mô hình MVC trên Laravel 12.
 
-## Tổng quan các phân hệ
+## Các phân hệ
 
-| # | Phân hệ | Chức năng chính |
-| :-: | :--- | :--- |
-| 1 | Tiếp nhận & điều phối ca cứu hộ | Nhận tin báo khẩn cấp kèm vị trí, mô tả, ảnh thực tế; AI phân tích ảnh; tự ghi nhận chi phí cứu hộ vào hồ sơ cá thể |
-| 2 | Hồ sơ thú cưng & hộ chiếu sức khỏe | Hồ sơ chi tiết, lịch sử tiêm chủng và điều trị, tự cập nhật trạng thái sẵn sàng nhận nuôi |
-| 3 | Mạng lưới mái ấm | Danh sách trạm cứu hộ liên kết, sức chứa, tình trạng tiếp nhận tại từng cơ sở |
-| 4 | Tình nguyện viên & nguồn lực | Điều phối tình nguyện viên cho ca cứu hộ và chăm sóc tại trạm; gây quỹ theo chiến dịch qua VNPay |
-| 5 | Nhận nuôi | Khảo sát điều kiện nuôi, đặt lịch gặp thú cưng qua email, bàn giao |
+| Mã | Phân hệ | Chức năng chính | Phụ trách |
+| :-: | :--- | :--- | :--- |
+| P0 | Nền tảng và quyên góp | Tài khoản, phân quyền theo vai trò; quyên góp theo chiến dịch qua VNPay | Hoàng Nguyên Lân |
+| P1 | Tiếp nhận và điều phối ca cứu hộ | Phiếu báo tin, xác minh, phân mức khẩn cấp, phân công, nhật ký xử lý | Trần Như Yến Ngọc |
+| P2 | Hồ sơ thú cưng và sổ sức khỏe | Hồ sơ cá thể, khám, tiêm phòng, điều trị, dòng thời gian, công bố sẵn sàng nhận nuôi | Tạ Thúy Hằng |
+| P3 | Mái ấm tạm, tình nguyện viên và thông báo | Hồ sơ và sức chứa mái ấm, bàn giao; nhiệm vụ tình nguyện viên; thông báo dùng chung | Đinh Thị Minh Châu |
+| P5 | Nhận nuôi | Khảo sát điều kiện nuôi, duyệt sơ bộ, chọn khung giờ phỏng vấn, chốt nhận nuôi, theo dõi sau nhận nuôi | Nguyễn Thị Thu |
+
+Danh mục yêu cầu (FR/NFR) và bảng trạng thái dùng chung nằm trong thư mục `docs/`. Mọi mã trạng thái trong migration phải khớp bảng đó.
 
 ## Một số điểm kỹ thuật
 
-**Phân tích ảnh bằng AI.** Ảnh người báo tải lên được gửi tới Groq Vision API để gợi ý giống loài, đặc điểm và đánh giá sơ bộ sức khỏe, giúp người điều phối có thông tin ban đầu.
+**Mã nghiệp vụ dễ đọc.** Mỗi bảng chính có cột `code` duy nhất (ví dụ `CH0001`, `TC0001`, `DN0001`), tự sinh từ `id` sau khi lưu nên không trùng. Khóa chính vẫn là `id` tự tăng.
 
-**Mã định danh UUID.** Hồ sơ thú cưng dùng UUID thay cho ID tăng dần để không lộ quy mô dữ liệu.
+**Chống nhận nuôi trùng.** Khi nhận đơn và khi chốt nhận nuôi, hệ thống khóa dòng thú cưng (`lockForUpdate`) và kiểm tra lại trạng thái trong `DB::transaction`.
 
-**Gây quỹ qua VNPay.** Mỗi chiến dịch cứu hộ có tiến độ ủng hộ riêng. Tiến độ chỉ được cập nhật sau khi hệ thống xác thực chữ ký `HMAC-SHA512` từ VNPay.
+**Quyên góp qua VNPay.** Mỗi chiến dịch có tiến độ riêng. Tiến độ chỉ được cộng sau khi xác thực chữ ký `HMAC-SHA512`, đúng số tiền, và giao dịch còn ở trạng thái `dang_cho`.
 
-**Khảo sát động.** Bộ câu hỏi đánh giá điều kiện nuôi dưỡng lưu theo cấu trúc dữ liệu linh hoạt, không cố định cột.
+**Khảo sát điều kiện nuôi.** Câu trả lời lưu trong một cột JSON của đơn nhận nuôi.
 
 **Quy trình nhận nuôi:**
 
-1. Người đăng ký trả lời khảo sát.
-2. Quản trị viên duyệt sơ bộ.
-3. Hệ thống gửi email kèm đường dẫn để người nhận nuôi chọn khung giờ (`Interview Slots`) đến gặp thú cưng.
-4. Khi bàn giao thành công, `DB::transaction` cập nhật trạng thái thú cưng và đóng các đơn đăng ký trùng lặp trong cùng một giao dịch, tránh dữ liệu lệch.
+1. Người đăng ký gửi đơn kèm khảo sát.
+2. Nhân viên duyệt sơ bộ hoặc từ chối (bắt buộc ghi lý do).
+3. Hệ thống gửi email kèm đường dẫn để người đăng ký chọn khung giờ phỏng vấn.
+4. Phỏng vấn đạt: thú cưng chuyển sang `da_nhan_nuoi`, các đơn khác của cùng thú cưng tự chuyển `tu_choi`, tất cả trong một transaction.
+
+**Mở rộng (làm nếu còn thời gian).** Phân tích ảnh người báo tin bằng AI để gợi ý giống loài và tình trạng sơ bộ.
 
 ## Công nghệ
 
@@ -38,35 +42,38 @@
 | Backend | PHP 8.2+, Laravel 12, Eloquent ORM |
 | Frontend | Blade, Tailwind CSS v4, Alpine.js, Vite |
 | Cơ sở dữ liệu | MySQL |
-| Phân quyền & bảo mật | `spatie/laravel-permission` (RBAC), Bcrypt, Rate Limiting, CSRF |
-| Tích hợp | VNPay Sandbox API, Groq AI Vision API, Laravel Mail (SMTP) |
+| Phân quyền và bảo mật | `spatie/laravel-permission` (RBAC), Bcrypt, Rate Limiting, CSRF |
+| Tích hợp | VNPay Sandbox, Laravel Mail (SMTP) |
 
 ## Cài đặt môi trường local
 
 ```bash
-# 1. Cài thư viện PHP và frontend
 composer install
 npm install
 npm run build
 
-# 2. Tạo file môi trường và khóa ứng dụng
 cp .env.example .env
 php artisan key:generate
 
-# 3. Tạo database 'pet_rescue_nhom12' trong MySQL (phpMyAdmin),
-#    khai báo kết nối trong .env, rồi chạy migration
+# Tạo database 'pet_rescue_nhom12' trong MySQL, khai báo trong .env
 php artisan migrate --seed
 
-# 4. Chạy server phát triển
 php artisan serve
 ```
 
+## Quy ước làm việc nhóm
+
+- Nhánh: `main` (ổn định), `develop` (tích hợp), `feature/p0-...`, `feature/p1-...`.
+- Không commit trực tiếp lên `main`. Gộp bằng Pull Request, Lân duyệt.
+- Commit theo dạng `feat:`, `fix:`, `docs:`.
+- Mỗi thành viên tự code, tự viết đặc tả ca sử dụng, bảng dữ liệu và kiểm thử cho phân hệ của mình.
+
 ## Thành viên Nhóm 12
 
-| STT | Họ và tên | Vai trò |
+| STT | Họ và tên | Phân hệ |
 | :-: | :--- | :--- |
-| 1 | Hoàng Nguyên Lân | Trưởng nhóm kỹ thuật, dựng khung MVC, quản lý GitHub, review code |
-| 2 | Ngọc | Phân tích nghiệp vụ, phát triển phân hệ chức năng |
-| 3 | Thu | Phân tích nghiệp vụ, phát triển phân hệ chức năng |
-| 4 | Châu | Đặc tả yêu cầu (SRS), quy trình nghiệp vụ, kiểm thử |
-| 5 | Hằng | Đặc tả yêu cầu (SRS), thiết kế giao diện, kiểm thử |
+| 1 | Hoàng Nguyên Lân | P0, trưởng nhóm kỹ thuật, quản lý GitHub, duyệt Pull Request |
+| 2 | Trần Như Yến Ngọc | P1 |
+| 3 | Tạ Thúy Hằng | P2 |
+| 4 | Đinh Thị Minh Châu | P3 |
+| 5 | Nguyễn Thị Thu | P5 |
