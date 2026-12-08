@@ -2,43 +2,32 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCode;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class DonationCampaign extends Model
 {
-    protected $table      = 'donation_campaigns';
-    protected $primaryKey = 'Ma_chien_dich';
-    public $incrementing  = false;
-    protected $keyType    = 'string';
+    use HasCode;
 
-    const CREATED_AT = 'Ngay_tao';
-    const UPDATED_AT = 'Ngay_cap_nhat';
+    protected static string $codePrefix = 'CD';
 
     protected $fillable = [
-        'Ma_chien_dich', 'Tieu_de', 'Mo_ta', 'Anh_dai_dien', 'Anh_nen',
-        'So_tien_muc_tieu', 'So_tien_hien_tai', 'Ngay_bat_dau', 
-        'Ngay_ket_thuc', 'Trang_thai'
+        'title', 'description', 'image_path', 'target_amount',
+        'raised_amount', 'start_date', 'end_date', 'status',
     ];
 
-    protected $casts = [
-        'Ngay_bat_dau' => 'date',
-        'Ngay_ket_thuc' => 'date',
-        'So_tien_muc_tieu' => 'integer',
-        'So_tien_hien_tai' => 'integer',
-        'Ngay_tao' => 'datetime',
-        'Ngay_cap_nhat' => 'datetime',
-    ];
-
-    protected static function boot(): void
+    protected function casts(): array
     {
-        parent::boot();
-        static::creating(fn($m) => $m->Ma_chien_dich ??= Str::uuid()->toString());
+        return ['start_date' => 'date', 'end_date' => 'date'];
     }
 
-    // Nếu bảng donations có cột Ma_chien_dich, quan hệ sẽ như sau:
-    // public function donations()
-    // {
-    //     return $this->hasMany(Donation::class, 'Ma_chien_dich', 'Ma_chien_dich');
-    // }
+    public function donations()
+    {
+        return $this->hasMany(Donation::class, 'campaign_id');
+    }
+
+    public function scopeRunning($query)
+    {
+        return $query->where('status', 'dang_chay');
+    }
 }

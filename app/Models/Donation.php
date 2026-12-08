@@ -2,58 +2,33 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCode;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Donation extends Model
 {
-    protected $table      = 'donations';
-    protected $primaryKey = 'Ma_ung_ho';
-    public $incrementing  = false;
-    protected $keyType    = 'string';
+    use HasCode;
 
-    const CREATED_AT = 'Ngay_tao';
-    const UPDATED_AT = 'Ngay_cap_nhat';
+    protected static string $codePrefix = 'UH';
 
     protected $fillable = [
-        'Ma_ung_ho', 'Ma_nguoi_dung', 'Ma_chien_dich',
-        'Ten_nguoi_ung_ho', 'Email_nguoi_ung_ho', 'An_danh', 'So_tien', 'Loi_nhan',
-        'Ma_giao_dich_he_thong', 'Ma_giao_dich_vnpay', 'Ma_phan_hoi_vnpay',
-        'Ma_ngan_hang', 'Trang_thai', 'Thoi_diem_thanh_toan',
+        'user_id', 'campaign_id', 'donor_name', 'is_anonymous', 'amount', 'message',
+        'txn_ref', 'vnpay_transaction_no', 'vnpay_response_code', 'bank_code',
+        'status', 'paid_at',
     ];
 
-    protected $casts = [
-        'An_danh'              => 'boolean',
-        'So_tien'              => 'integer',
-        'Thoi_diem_thanh_toan' => 'datetime',
-        'Ngay_tao'             => 'datetime',
-        'Ngay_cap_nhat'        => 'datetime',
-    ];
-
-    protected static function boot(): void
+    protected function casts(): array
     {
-        parent::boot();
-        static::creating(fn($m) => $m->Ma_ung_ho ??= Str::uuid()->toString());
+        return ['is_anonymous' => 'boolean', 'paid_at' => 'datetime'];
     }
 
-    public function nguoiDung()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'Ma_nguoi_dung', 'Ma_nguoi_dung');
+        return $this->belongsTo(User::class);
     }
 
-    public function chienDich()
+    public function campaign()
     {
-        return $this->belongsTo(DonationCampaign::class, 'Ma_chien_dich', 'Ma_chien_dich');
-    }
-
-    public function getTrangThaiLabelAttribute(): string
-    {
-        return match ($this->Trang_thai) {
-            'pending' => 'Chờ thanh toán',
-            'success' => 'Thành công',
-            'failed'  => 'Thất bại',
-            'expired' => 'Hết hạn',
-            default   => 'Không rõ',
-        };
+        return $this->belongsTo(DonationCampaign::class, 'campaign_id');
     }
 }
